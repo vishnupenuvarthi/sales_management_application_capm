@@ -1,0 +1,89 @@
+<mvc:View
+  controllerName="sales.orders.controller.SalesOrdersList"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  displayBlock="true"
+  height="100%">
+  <Page id="ordersListPage" enableScrolling="true" showHeader="true">
+    <customHeader>
+      <Bar>
+        <contentLeft>
+          <Title text="Sales Orders ({vm>/count})" class="sapUiSmallMarginBegin" />
+        </contentLeft>
+        <contentRight>
+          <Label text="Role:" labelFor="roleSelect" class="sapUiTinyMarginEnd" />
+          <Select id="roleSelect" selectedKey="{vm>/selectedRole}" change=".onRoleChange">
+            <core:Item key="" text="Browser Login" />
+            <core:Item key="salesrep" text="salesrep (SalesRep)" />
+            <core:Item key="manager" text="manager (SalesManager)" />
+            <core:Item key="admin" text="admin (Admin)" />
+          </Select>
+          <Button text="Create Order" icon="sap-icon://add" type="Emphasized" press=".onOpenCreateOrder" />
+          <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh" />
+        </contentRight>
+      </Bar>
+    </customHeader>
+
+    <subHeader>
+      <OverflowToolbar>
+        <SearchField
+          width="18rem"
+          placeholder="Search order ID, customer, notes..."
+          value="{vm>/search}"
+          liveChange=".onFilterChange"
+          search=".onFilterChange" />
+        <Select selectedKey="{vm>/statusFilter}" change=".onFilterChange">
+          <core:Item key="ALL" text="All Statuses" />
+          <core:Item key="Draft" text="Draft" />
+          <core:Item key="Submitted" text="Submitted" />
+          <core:Item key="Approved" text="Approved" />
+          <core:Item key="Rejected" text="Rejected" />
+          <core:Item key="Confirmed" text="Confirmed" />
+          <core:Item key="Cancelled" text="Cancelled" />
+        </Select>
+        <ToolbarSpacer />
+      </OverflowToolbar>
+    </subHeader>
+
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <MessageStrip
+          visible="{= ${vm>/loaded} &amp;&amp; ${vm>/count} === 0 &amp;&amp; !${vm>/busy} }"
+          text="No sales orders found yet. Make sure you have at least one active Customer (Customers tile) and Products (Products Catalog tile), then click 'Create Order'."
+          type="Information"
+          showIcon="true"
+          class="sapUiSmallMarginBottom" />
+
+        <Table
+          id="ordersTable"
+          items="{vm>/filteredOrders}"
+          busy="{vm>/busy}"
+          busyIndicatorDelay="200"
+          noDataText="No sales orders match your criteria. Click 'Create Order' to start a Draft order."
+          mode="None">
+          <columns>
+            <Column><Text text="Order ID" /></Column>
+            <Column><Text text="Customer" /></Column>
+            <Column><Text text="Status" /></Column>
+            <Column><Text text="Order Date" /></Column>
+            <Column hAlign="End"><Text text="Total Amount" /></Column>
+            <Column><Text text="Reviewed By" /></Column>
+          </columns>
+          <items>
+            <ColumnListItem type="Navigation" press=".onOrderPress">
+              <cells>
+                <ObjectIdentifier title="{vm>ID}" text="{vm>notes}" />
+                <Text text="{vm>customerDisplay}" />
+                <ObjectStatus text="{vm>status}" state="{vm>statusState}" />
+                <Text text="{vm>orderDateFormatted}" />
+                <ObjectNumber number="{vm>totalFormatted}" unit="{vm>currency}" />
+                <Text text="{= ${vm>reviewedBy} || '-' }" />
+              </cells>
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

@@ -1,0 +1,57 @@
+{
+  "name": "capm_in",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@sap/cds": "^10"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^3"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "deploy": "cds-deploy --to sqlite",
+    "test": "node --test test/sales.test.js"
+  },
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": "db.sqlite"
+        }
+      },
+      "auth": {
+        "kind": "mocked",
+        "users": {
+          "salesrep": {
+            "password": "salesrep",
+            "roles": [
+              "SalesRep"
+            ]
+          },
+          "manager": {
+            "password": "manager",
+            "roles": [
+              "SalesManager"
+            ]
+          },
+          "admin": {
+            "password": "admin",
+            "roles": [
+              "Admin"
+            ]
+          }
+        }
+      },
+      "Northwind": {
+        "kind": "odata-v2",
+        "model": "srv/external/Northwind",
+        "credentials": {
+          "url": "https://services.odata.org/V2/Northwind/Northwind.svc/"
+        }
+      }
+    }
+  },
+  "private": true
+}

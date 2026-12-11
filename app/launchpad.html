@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sales Management — SAP Fiori Launchpad</title>
+  <style>
+    html, body, #content {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+  <script>
+    window["sap-ushell-config"] = {
+      defaultRenderer: "fiori2",
+      renderers: {
+        fiori2: {
+          componentData: {
+            config: {
+              enableNotificationsUI: false,
+              enableNotifications: false,
+              enableSearch: false,
+              enablePersonalization: false,
+              enableSetTheme: true,
+              enableSetLanguage: true
+            }
+          }
+        }
+      },
+      applications: {
+        "SalesOrders-manage": {
+          title: "Sales Orders",
+          description: "Create, submit, approve, and confirm orders",
+          additionalInformation: "SAPUI5.Component=sales.orders",
+          applicationType: "URL",
+          url: "/sales-orders/webapp",
+          navigationMode: "embedded"
+        },
+        "Products-manage": {
+          title: "Products Catalog",
+          description: "Manage products & sync Northwind",
+          additionalInformation: "SAPUI5.Component=sales.products",
+          applicationType: "URL",
+          url: "/products/webapp",
+          navigationMode: "embedded"
+        },
+        "Categories-manage": {
+          title: "Categories",
+          description: "Manage product categories",
+          additionalInformation: "SAPUI5.Component=sales.categories",
+          applicationType: "URL",
+          url: "/categories/webapp",
+          navigationMode: "embedded"
+        },
+        "Customers-manage": {
+          title: "Customers",
+          description: "Manage local customer accounts",
+          additionalInformation: "SAPUI5.Component=sales.customers",
+          applicationType: "URL",
+          url: "/customers/webapp",
+          navigationMode: "embedded"
+        }
+      }
+    };
+  </script>
+  <script
+    id="sap-ushell-bootstrap"
+    src="https://sapui5.hana.ondemand.com/1.145.0/test-resources/sap/ushell/bootstrap/sandbox.js"
+  ></script>
+  <script
+    id="sap-ui-bootstrap"
+    src="https://sapui5.hana.ondemand.com/1.145.0/resources/sap-ui-core.js"
+    data-sap-ui-libs="sap.m, sap.f, sap.uxap, sap.ui.core, sap.ui.layout, sap.ushell"
+    data-sap-ui-resourceroots='{
+      "sales.shared": "/shared/"
+    }'
+    data-sap-ui-compatVersion="edge"
+    data-sap-ui-theme="sap_horizon"
+    data-sap-ui-async="true"
+    data-sap-ui-frameOptions="allow"
+    data-sap-ui-preload="async"
+  ></script>
+  <script>
+    sap.ui.getCore().attachInit(function () {
+      sap.ushell.Container.createRenderer().placeAt("content");
+    });
+  </script>
+</head>
+<body class="sapUiBody sapUiSizeCompact" id="content"></body>
+</html>

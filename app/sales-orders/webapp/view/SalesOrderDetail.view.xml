@@ -1,0 +1,184 @@
+<mvc:View
+  controllerName="sales.orders.controller.SalesOrderDetail"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:uxap="sap.uxap"
+  xmlns:core="sap.ui.core"
+  xmlns:form="sap.ui.layout.form"
+  displayBlock="true"
+  height="100%">
+  <uxap:ObjectPageLayout id="orderDetailPage" busy="{order>/busy}" busyIndicatorDelay="200" showTitleInHeaderContent="true">
+    <uxap:headerTitle>
+      <uxap:ObjectPageDynamicHeaderTitle>
+        <uxap:navigationActions>
+          <Button icon="sap-icon://nav-back" tooltip="Back to Sales Orders" press=".onNavBack" />
+        </uxap:navigationActions>
+        <uxap:heading>
+          <Title text="{order>/ID}" />
+        </uxap:heading>
+        <uxap:snappedContent>
+          <ObjectStatus text="{order>/status}" state="{order>/statusState}" />
+        </uxap:snappedContent>
+        <uxap:actions>
+          <Select selectedKey="{order>/selectedRole}" change=".onRoleChange">
+            <core:Item key="" text="Browser Login" />
+            <core:Item key="salesrep" text="salesrep (SalesRep)" />
+            <core:Item key="manager" text="manager (SalesManager)" />
+            <core:Item key="admin" text="admin (Admin)" />
+          </Select>
+
+          <Button text="Edit" type="Emphasized" visible="{order>/canStartEdit}" press=".onStartEdit" />
+          <Button text="Save" type="Emphasized" visible="{order>/editing}" press=".onSaveHeader" />
+          <Button text="Cancel Edit" visible="{order>/editing}" press=".onCancelEdit" />
+
+          <Button text="Submit" type="Emphasized" visible="{order>/canSubmit}" press=".onSubmit" />
+          <Button text="Approve" type="Accept" visible="{order>/canApprove}" press=".onApprove" />
+          <Button text="Reject" type="Reject" visible="{order>/canReject}" press=".onReject" />
+          <Button text="Reopen to Draft" visible="{order>/canReopen}" press=".onReopen" />
+          <Button text="Confirm" type="Accept" visible="{order>/canConfirm}" press=".onConfirm" />
+          <Button text="Cancel Order" visible="{order>/canCancel}" press=".onCancelOrder" />
+          <Button text="Delete Order" type="Reject" visible="{order>/canDelete}" press=".onDeleteOrder" />
+        </uxap:actions>
+      </uxap:ObjectPageDynamicHeaderTitle>
+    </uxap:headerTitle>
+
+    <uxap:headerContent>
+      <FlexBox wrap="Wrap" fitContainer="true" alignItems="Start">
+        <VBox class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
+          <Label text="Customer" />
+          <Text text="{order>/customerDisplay}" />
+        </VBox>
+        <VBox class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
+          <Label text="Status" />
+          <ObjectStatus text="{order>/status}" state="{order>/statusState}" />
+        </VBox>
+        <VBox class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
+          <Label text="Order Total" />
+          <ObjectNumber number="{order>/totalFormatted}" unit="{order>/currency}" emphasized="true" />
+        </VBox>
+        <VBox class="sapUiSmallMarginBottom">
+          <Label text="Order Date" />
+          <Text text="{order>/orderDateFormatted}" />
+        </VBox>
+      </FlexBox>
+    </uxap:headerContent>
+
+    <uxap:sections>
+      <uxap:ObjectPageSection title="Order Details" titleUppercase="false">
+        <uxap:subSections>
+          <uxap:ObjectPageSubSection>
+            <uxap:blocks>
+              <form:SimpleForm
+                editable="{order>/editing}"
+                layout="ResponsiveGridLayout"
+                labelSpanL="3"
+                labelSpanM="4"
+                columnsL="2"
+                columnsM="1">
+                <form:content>
+                  <Label text="Customer" />
+                  <Select
+                    selectedKey="{order>/editCustomerId}"
+                    items="{order>/customers}"
+                    visible="{order>/editing}">
+                    <core:Item key="{order>ID}" text="{order>name} ({order>ID})" />
+                  </Select>
+                  <Text text="{order>/customerDisplay}" visible="{= !${order>/editing} }" />
+
+                  <Label text="Currency" />
+                  <Input value="{order>/editCurrency}" visible="{order>/editing}" />
+                  <Text text="{order>/currency}" visible="{= !${order>/editing} }" />
+
+                  <Label text="Order Notes" />
+                  <TextArea value="{order>/editNotes}" rows="3" visible="{order>/editing}" />
+                  <Text text="{= ${order>/notes} || '-' }" visible="{= !${order>/editing} }" />
+
+                  <Label text="Order Total" />
+                  <ObjectNumber number="{order>/totalFormatted}" unit="{order>/currency}" />
+                </form:content>
+              </form:SimpleForm>
+            </uxap:blocks>
+          </uxap:ObjectPageSubSection>
+        </uxap:subSections>
+      </uxap:ObjectPageSection>
+
+      <uxap:ObjectPageSection title="Order Items ({order>/itemCount})" titleUppercase="false">
+        <uxap:subSections>
+          <uxap:ObjectPageSubSection>
+            <uxap:blocks>
+              <Table
+                items="{order>/items}"
+                noDataText="No items added yet. Click 'Add Item' to add products while the order is in Draft status.">
+                <headerToolbar>
+                  <OverflowToolbar>
+                    <Title text="Line Items" />
+                    <ToolbarSpacer />
+                    <Button
+                      text="Add Item"
+                      icon="sap-icon://add"
+                      type="Emphasized"
+                      visible="{order>/isDraft}"
+                      press=".onAddItem" />
+                  </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                  <Column><Text text="Item ID" /></Column>
+                  <Column><Text text="Product (Snapshot)" /></Column>
+                  <Column hAlign="End"><Text text="Quantity" /></Column>
+                  <Column hAlign="End"><Text text="Unit Price Snapshot" /></Column>
+                  <Column hAlign="End"><Text text="Line Total" /></Column>
+                  <Column><Text text="Line Notes" /></Column>
+                  <Column hAlign="End" visible="{order>/isDraft}"><Text text="Actions" /></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <Text text="{order>ID}" />
+                      <ObjectIdentifier title="{order>productNameSnapshot}" text="{order>product_ID}" />
+                      <Text text="{order>quantity}" />
+                      <ObjectNumber number="{order>unitPriceFormatted}" unit="{order>/currency}" />
+                      <ObjectNumber number="{order>lineTotalFormatted}" unit="{order>/currency}" />
+                      <Text text="{= ${order>lineNotes} || '-' }" />
+                      <HBox justifyContent="End" visible="{order>/isDraft}">
+                        <Button
+                          icon="sap-icon://edit"
+                          tooltip="Edit Item"
+                          type="Transparent"
+                          press=".onEditItem"
+                          class="sapUiTinyMarginEnd" />
+                        <Button
+                          icon="sap-icon://delete"
+                          tooltip="Delete Item"
+                          type="Transparent"
+                          press=".onDeleteItem" />
+                      </HBox>
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </uxap:blocks>
+          </uxap:ObjectPageSubSection>
+        </uxap:subSections>
+      </uxap:ObjectPageSection>
+
+      <uxap:ObjectPageSection title="Approval &amp; Review" titleUppercase="false">
+        <uxap:subSections>
+          <uxap:ObjectPageSubSection>
+            <uxap:blocks>
+              <form:SimpleForm editable="false" layout="ResponsiveGridLayout">
+                <form:content>
+                  <Label text="Reviewed By" />
+                  <Text text="{= ${order>/reviewedBy} || '-' }" />
+                  <Label text="Reviewed At" />
+                  <Text text="{order>/reviewedAtFormatted}" />
+                  <Label text="Rejection Reason" />
+                  <Text text="{= ${order>/rejectionReason} || '-' }" />
+                </form:content>
+              </form:SimpleForm>
+            </uxap:blocks>
+          </uxap:ObjectPageSubSection>
+        </uxap:subSections>
+      </uxap:ObjectPageSection>
+    </uxap:sections>
+  </uxap:ObjectPageLayout>
+</mvc:View>

@@ -1,0 +1,84 @@
+<mvc:View
+  controllerName="sales.customers.controller.CustomersList"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  displayBlock="true"
+  height="100%">
+  <Page id="customersPage" enableScrolling="true" showHeader="true">
+    <customHeader>
+      <Bar>
+        <contentLeft>
+          <Title text="Customers ({vm>/count})" class="sapUiSmallMarginBegin" />
+        </contentLeft>
+        <contentRight>
+          <Label text="Role:" labelFor="roleSelect" class="sapUiTinyMarginEnd" />
+          <Select id="roleSelect" selectedKey="{vm>/selectedRole}" change=".onRoleChange">
+            <core:Item key="" text="Browser Login" />
+            <core:Item key="salesrep" text="salesrep (SalesRep)" />
+            <core:Item key="manager" text="manager (SalesManager)" />
+            <core:Item key="admin" text="admin (Admin)" />
+          </Select>
+          <Button text="Create Customer" icon="sap-icon://add" type="Emphasized" press=".onCreateCustomer" />
+          <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh" />
+        </contentRight>
+      </Bar>
+    </customHeader>
+
+    <subHeader>
+      <OverflowToolbar>
+        <SearchField
+          width="18rem"
+          placeholder="Search ID, name, email, city..."
+          value="{vm>/search}"
+          liveChange=".onFilterChange"
+          search=".onFilterChange" />
+        <Select selectedKey="{vm>/statusFilter}" change=".onFilterChange">
+          <core:Item key="ALL" text="All Customers" />
+          <core:Item key="ACTIVE" text="Active Only" />
+          <core:Item key="INACTIVE" text="Inactive Only" />
+        </Select>
+        <ToolbarSpacer />
+      </OverflowToolbar>
+    </subHeader>
+
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <MessageStrip
+          visible="{= ${vm>/loaded} &amp;&amp; ${vm>/count} === 0 &amp;&amp; !${vm>/busy} }"
+          text="No customers found yet. Click 'Create Customer' to add your first customer before creating Sales Orders."
+          type="Information"
+          showIcon="true"
+          class="sapUiSmallMarginBottom" />
+
+        <Table items="{vm>/filteredCustomers}" busy="{vm>/busy}" busyIndicatorDelay="200" noDataText="No customers found.">
+          <columns>
+            <Column><Text text="Customer ID" /></Column>
+            <Column><Text text="Name" /></Column>
+            <Column><Text text="Email" /></Column>
+            <Column><Text text="Status" /></Column>
+            <Column><Text text="Phone" /></Column>
+            <Column><Text text="City / Country" /></Column>
+            <Column hAlign="End"><Text text="Actions" /></Column>
+          </columns>
+          <items>
+            <ColumnListItem>
+              <cells>
+                <Text text="{vm>ID}" />
+                <Text text="{vm>name}" />
+                <Text text="{vm>email}" />
+                <ObjectStatus text="{vm>statusText}" state="{vm>statusState}" />
+                <Text text="{= ${vm>phone} || '-' }" />
+                <Text text="{vm>locationText}" />
+                <HBox justifyContent="End">
+                  <Button icon="sap-icon://edit" tooltip="Edit Customer" type="Transparent" press=".onEditCustomer" class="sapUiTinyMarginEnd" />
+                  <Button icon="sap-icon://delete" tooltip="Delete Customer" type="Transparent" press=".onDeleteCustomer" />
+                </HBox>
+              </cells>
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

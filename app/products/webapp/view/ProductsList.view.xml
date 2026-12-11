@@ -1,0 +1,96 @@
+<mvc:View
+  controllerName="sales.products.controller.ProductsList"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  displayBlock="true"
+  height="100%">
+  <Page id="productsPage" enableScrolling="true" showHeader="true">
+    <customHeader>
+      <Bar>
+        <contentLeft>
+          <Title text="Products Catalog ({vm>/count})" class="sapUiSmallMarginBegin" />
+        </contentLeft>
+        <contentRight>
+          <Label text="Role:" labelFor="roleSelect" class="sapUiTinyMarginEnd" />
+          <Select id="roleSelect" selectedKey="{vm>/selectedRole}" change=".onRoleChange">
+            <core:Item key="" text="Browser Login" />
+            <core:Item key="salesrep" text="salesrep (SalesRep)" />
+            <core:Item key="manager" text="manager (SalesManager)" />
+            <core:Item key="admin" text="admin (Admin)" />
+          </Select>
+          <Button text="Sync Northwind" icon="sap-icon://synchronize" press=".onSyncNorthwind" />
+          <Button text="Create Product" icon="sap-icon://add" type="Emphasized" press=".onCreateProduct" />
+          <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh" />
+        </contentRight>
+      </Bar>
+    </customHeader>
+
+    <subHeader>
+      <OverflowToolbar>
+        <SearchField
+          width="18rem"
+          placeholder="Search ID, product name, category..."
+          value="{vm>/search}"
+          liveChange=".onFilterChange"
+          search=".onFilterChange" />
+        <Select selectedKey="{vm>/categoryFilter}" items="{vm>/categoryFilterItems}" change=".onFilterChange">
+          <core:Item key="{vm>ID}" text="{vm>name}" />
+        </Select>
+        <Select selectedKey="{vm>/statusFilter}" change=".onFilterChange">
+          <core:Item key="ALL" text="All Products" />
+          <core:Item key="ACTIVE" text="Active Only" />
+          <core:Item key="DISC" text="Discontinued Only" />
+        </Select>
+        <ToolbarSpacer />
+      </OverflowToolbar>
+    </subHeader>
+
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <MessageStrip
+          visible="{= ${vm>/loaded} &amp;&amp; ${vm>/count} === 0 &amp;&amp; !${vm>/busy} }"
+          text="No products found yet. Switch Role to 'admin' and click 'Sync Northwind' to import the Northwind catalog, or create a Category and Product locally."
+          type="Information"
+          showIcon="true"
+          class="sapUiSmallMarginBottom" />
+
+        <Table
+          items="{vm>/filteredProducts}"
+          busy="{vm>/busy}"
+          busyIndicatorDelay="200"
+          noDataText="No products match your filter criteria.">
+          <columns>
+            <Column><Text text="Product ID" /></Column>
+            <Column><Text text="Name" /></Column>
+            <Column><Text text="Category" /></Column>
+            <Column hAlign="End"><Text text="Unit Price" /></Column>
+            <Column hAlign="End"><Text text="In Stock" /></Column>
+            <Column><Text text="Status" /></Column>
+            <Column><Text text="Source" /></Column>
+            <Column><Text text="Last Synced" /></Column>
+            <Column hAlign="End"><Text text="Actions" /></Column>
+          </columns>
+          <items>
+            <ColumnListItem>
+              <cells>
+                <Text text="{vm>ID}" />
+                <Text text="{vm>name}" />
+                <Text text="{vm>categoryDisplay}" />
+                <ObjectNumber number="{vm>unitPriceFormatted}" unit="USD" />
+                <Text text="{vm>unitsInStock}" />
+                <ObjectStatus text="{vm>statusText}" state="{vm>statusState}" />
+                <ObjectStatus text="{vm>sourceText}" state="{= ${vm>isExternal} ? 'Information' : 'None' }" />
+                <Text text="{vm>lastSyncedFormatted}" />
+                <HBox justifyContent="End">
+                  <Button icon="sap-icon://edit" tooltip="Edit Product" type="Transparent" press=".onEditProduct" class="sapUiTinyMarginEnd" />
+                  <Button icon="sap-icon://delete" tooltip="Delete Product" type="Transparent" press=".onDeleteProduct" />
+                </HBox>
+              </cells>
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

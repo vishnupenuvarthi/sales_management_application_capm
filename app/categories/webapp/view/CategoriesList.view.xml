@@ -1,0 +1,80 @@
+<mvc:View
+  controllerName="sales.categories.controller.CategoriesList"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  displayBlock="true"
+  height="100%">
+  <Page id="categoriesPage" enableScrolling="true" showHeader="true">
+    <customHeader>
+      <Bar>
+        <contentLeft>
+          <Title text="Categories ({vm>/count})" class="sapUiSmallMarginBegin" />
+        </contentLeft>
+        <contentRight>
+          <Label text="Role:" labelFor="roleSelect" class="sapUiTinyMarginEnd" />
+          <Select id="roleSelect" selectedKey="{vm>/selectedRole}" change=".onRoleChange">
+            <core:Item key="" text="Browser Login" />
+            <core:Item key="salesrep" text="salesrep (SalesRep)" />
+            <core:Item key="manager" text="manager (SalesManager)" />
+            <core:Item key="admin" text="admin (Admin)" />
+          </Select>
+          <Button text="Sync Northwind" icon="sap-icon://synchronize" press=".onSyncNorthwind" />
+          <Button text="Create Category" icon="sap-icon://add" type="Emphasized" press=".onCreateCategory" />
+          <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh" />
+        </contentRight>
+      </Bar>
+    </customHeader>
+
+    <subHeader>
+      <OverflowToolbar>
+        <SearchField
+          width="18rem"
+          placeholder="Search ID, name, description..."
+          value="{vm>/search}"
+          liveChange=".onFilterChange"
+          search=".onFilterChange" />
+        <ToolbarSpacer />
+      </OverflowToolbar>
+    </subHeader>
+
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <MessageStrip
+          visible="{= ${vm>/loaded} &amp;&amp; ${vm>/count} === 0 &amp;&amp; !${vm>/busy} }"
+          text="No categories found yet. Switch Role to 'admin' and click 'Sync Northwind' or 'Create Category'."
+          type="Information"
+          showIcon="true"
+          class="sapUiSmallMarginBottom" />
+
+        <Table items="{vm>/filteredCategories}" busy="{vm>/busy}" busyIndicatorDelay="200" noDataText="No categories found.">
+          <columns>
+            <Column><Text text="Category ID" /></Column>
+            <Column><Text text="Name" /></Column>
+            <Column><Text text="Description" /></Column>
+            <Column><Text text="Source" /></Column>
+            <Column><Text text="External ID" /></Column>
+            <Column><Text text="Last Synced" /></Column>
+            <Column hAlign="End"><Text text="Actions" /></Column>
+          </columns>
+          <items>
+            <ColumnListItem>
+              <cells>
+                <Text text="{vm>ID}" />
+                <Text text="{vm>name}" />
+                <Text text="{= ${vm>description} || '-' }" />
+                <ObjectStatus text="{vm>sourceText}" state="{= ${vm>isExternal} ? 'Information' : 'None' }" />
+                <Text text="{= ${vm>externalId} !== null &amp;&amp; ${vm>externalId} !== undefined ? ${vm>externalId} : '-' }" />
+                <Text text="{vm>lastSyncedFormatted}" />
+                <HBox justifyContent="End">
+                  <Button icon="sap-icon://edit" tooltip="Edit Category" type="Transparent" press=".onEditCategory" class="sapUiTinyMarginEnd" />
+                  <Button icon="sap-icon://delete" tooltip="Delete Category" type="Transparent" press=".onDeleteCategory" />
+                </HBox>
+              </cells>
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

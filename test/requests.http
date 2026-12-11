@@ -1,0 +1,132 @@
+### Sales Management Application — Sample API Requests (VS Code REST Client)
+### Start server first: npm start (or cds watch)
+
+@baseUrl = http://localhost:4004/sales
+
+# Mock Basic Auth users configured in package.json:
+# - admin:admin       (Catalog / System Admin)
+# - salesrep:salesrep (Sales Representative)
+# - manager:manager   (Sales Manager)
+
+### 1. Sync Categories & Products from Northwind (Admin only)
+POST {{baseUrl}}/syncNorthwind
+Authorization: Basic admin:admin
+Content-Type: application/json
+
+{}
+
+### 2. Read Categories & Products (Any role)
+GET {{baseUrl}}/Categories
+Authorization: Basic salesrep:salesrep
+
+### 3. Filter, Sort, Search Products with expanded Category
+GET {{baseUrl}}/Products?$expand=category&$filter=unitPrice gt 20&$orderby=unitPrice desc
+Authorization: Basic salesrep:salesrep
+
+### 4. Create Local Category & Product (Admin only)
+POST {{baseUrl}}/Categories
+Authorization: Basic admin:admin
+Content-Type: application/json
+
+{
+  "ID": "CAT-LOCAL-1",
+  "name": "Office Supplies",
+  "description": "Local catalog items"
+}
+
+###
+POST {{baseUrl}}/Products
+Authorization: Basic admin:admin
+Content-Type: application/json
+
+{
+  "ID": "PROD-LOCAL-1",
+  "name": "Ergonomic Mouse",
+  "unitPrice": 35.00,
+  "unitsInStock": 25,
+  "category_ID": "CAT-LOCAL-1"
+}
+
+### 5. Create Customer (SalesRep or Admin)
+POST {{baseUrl}}/Customers
+Authorization: Basic salesrep:salesrep
+Content-Type: application/json
+
+{
+  "ID": "CUST-1",
+  "name": "Acme Corp",
+  "email": "orders@acme.com",
+  "city": "Mumbai",
+  "country": "India"
+}
+
+### 6. Create Draft Sales Order (SalesRep or Admin)
+POST {{baseUrl}}/SalesOrders
+Authorization: Basic salesrep:salesrep
+Content-Type: application/json
+
+{
+  "ID": "SO-1001",
+  "customer_ID": "CUST-1",
+  "currency": "USD",
+  "notes": "Q4 restock order"
+}
+
+### 7. Add Order Items to Draft Order (auto-snapshots price/name and updates Order Total)
+POST {{baseUrl}}/SalesOrderItems
+Authorization: Basic salesrep:salesrep
+Content-Type: application/json
+
+{
+  "order_ID": "SO-1001",
+  "product_ID": "PROD-LOCAL-1",
+  "quantity": 2
+}
+
+### 8. Read Expanded Sales Order (Customer + Items)
+GET {{baseUrl}}/SalesOrders/SO-1001?$expand=customer,items
+Authorization: Basic salesrep:salesrep
+
+### 9. Submit Order (Draft -> Submitted)
+POST {{baseUrl}}/SalesOrders/SO-1001/SalesService.submit
+Authorization: Basic salesrep:salesrep
+Content-Type: application/json
+
+{}
+
+### 10. Reject Order with Mandatory Reason (SalesManager only)
+POST {{baseUrl}}/SalesOrders/SO-1001/SalesService.reject
+Authorization: Basic manager:manager
+Content-Type: application/json
+
+{
+  "reason": "Please confirm delivery notes before approval."
+}
+
+### 11. Reopen Rejected Order (Rejected -> Draft)
+POST {{baseUrl}}/SalesOrders/SO-1001/SalesService.reopen
+Authorization: Basic salesrep:salesrep
+Content-Type: application/json
+
+{}
+
+### 12. Re-submit -> Approve (SalesManager only) -> Confirm
+POST {{baseUrl}}/SalesOrders/SO-1001/SalesService.submit
+Authorization: Basic salesrep:salesrep
+Content-Type: application/json
+
+{}
+
+###
+POST {{baseUrl}}/SalesOrders/SO-1001/SalesService.approve
+Authorization: Basic manager:manager
+Content-Type: application/json
+
+{}
+
+###
+POST {{baseUrl}}/SalesOrders/SO-1001/SalesService.confirm
+Authorization: Basic salesrep:salesrep
+Content-Type: application/json
+
+{}
